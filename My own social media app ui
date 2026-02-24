@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MySocialApp());
+}
+
+class MySocialApp extends StatelessWidget {
+  const MySocialApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Social UI Clone',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        useMaterial3: true,
+      ),
+      home: const MainNavigationScreen(),
+    );
+  }
+}
+
+class MainNavigationScreen extends StatefulWidget {
+  const MainNavigationScreen({super.key});
+
+  @override
+  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
+}
+
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
+  int _selectedIndex = 0;
+
+  static const List<Widget> _pages = [
+    HomeFeedPage(),
+    Center(child: Text('Search Page')),
+    Center(child: Text('Notifications Page')),
+    Center(child: Text('Profile Page')),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Instabook',
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+        ),
+        actions: [
+          IconButton(icon: const Icon(Icons.add_box_outlined), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.message_outlined), onPressed: () {}),
+        ],
+      ),
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: (index) => setState(() => _selectedIndex = index),
+        type: BottomNavigationBarType.fixed,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+          BottomNavigationBarItem(icon: Icon(Icons.favorite_border), label: 'Activity'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profile'),
+        ],
+      ),
+    );
+  }
+}
+
+class HomeFeedPage extends StatelessWidget {
+  const HomeFeedPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      children: [
+        // 1. Instagram-style Stories
+        SizedBox(
+          height: 110,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: 10,
+            itemBuilder: (context, index) => _buildStoryItem(index == 0),
+          ),
+        ),
+        const Divider(height: 1),
+        // 2. Facebook-style Feed
+        _buildPostCard(
+          username: 'Zainab Harake',
+          time: '5 mins ago',
+          content: 'Enjoying your life every day',
+          imageUrl: 'https://tse1.mm.bing.net/th/id/OIP.egiO_BY6AucbNxGFWfiJpAHaIw?rs=1&pid=ImgDetMain&o=7&rm=3',
+        ),
+        _buildPostCard(
+          username: 'Jamiah Salas',
+          time: '2 hours ago',
+          content: 'Enjoy the view of the green tree!',
+          imageUrl: 'https://tse4.mm.bing.net/th/id/OIP.PQCx4as9g4gj4fESUdg_ZwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3',
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStoryItem(bool isMe) {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: isMe ? null : const LinearGradient(
+                colors: [Colors.yellow, Colors.orange, Colors.red, Colors.purple],
+                begin: Alignment.bottomLeft,
+                end: Alignment.topRight,
+              ),
+            ),
+            child: CircleAvatar(
+              radius: 30,
+              backgroundColor: Colors.white,
+              child: CircleAvatar(
+                radius: 27,
+                backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=${isMe ? 'me' : 'user'}'),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(isMe ? 'Your Story' : 'User', style: const TextStyle(fontSize: 12)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPostCard({required String username, required String time, required String content, required String imageUrl}) {
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
+      elevation: 0,
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(
+            leading: CircleAvatar(
+              backgroundImage: NetworkImage('https://i.pravatar.cc/150?u=$username'),
+            ),
+            title: Text(username, style: const TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Text(time),
+            trailing: const Icon(Icons.more_horiz),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text(content),
+          ),
+          Image.network(imageUrl, width: double.infinity, fit: BoxFit.cover),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildActionButton(Icons.thumb_up_alt_outlined, 'Like'),
+                _buildActionButton(Icons.chat_bubble_outline, 'Comment'),
+                _buildActionButton(Icons.share_outlined, 'Share'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionButton(IconData icon, String label) {
+    return TextButton.icon(
+      onPressed: () {},
+      icon: Icon(icon, size: 20, color: Colors.grey[700]),
+      label: Text(label, style: TextStyle(color: Colors.grey[700])),
+    );
+  }
+}
